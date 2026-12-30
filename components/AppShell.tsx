@@ -51,7 +51,9 @@ export default function AppShell({ initial }: { initial: AppState }) {
 
   // Heartbeat so the Pi agent can restart a hung browser.
   useEffect(() => {
-    const beat = () => void api("/api/display/heartbeat", "POST").catch(() => {});
+    // Read the reply: Chromium keeps a file handle open for every unread body, and at one a
+    // minute the page hit its 1,024-handle limit and crashed after about 16 hours.
+    const beat = () => void api("/api/display/heartbeat", "POST").then((res) => res.text()).catch(() => {});
     beat();
     const id = setInterval(beat, HEARTBEAT_MS);
     return () => clearInterval(id);
